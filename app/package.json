@@ -16,6 +16,9 @@
     "electron": "^45.2.3",
     "electron-builder": "^26.15.3"
   },
+  "overrides": {
+    "tar": "^8.0.2"
+  },
   "build": {
     "appId": "com.malenitaa.claude-usage-tray",
     "productName": "Claude Usage",
