@@ -16,7 +16,7 @@ JavaScript files, and there is no service to compromise.
 | ------------------------------------- | ---------- | ------------------------------ |
 | `~/.claude/quota-status/current.json` | read/write | the statusline script only     |
 | `~/.claude/usage-app-config.json`     | read       | you                            |
-| `~/.claude/settings.json`             | read       | you / Claude Code              |
+| `~/.claude.json`, or `.claude.json` inside `CLAUDE_CONFIG_DIR` when it is set | read, by the statusline script only | Claude Code |
 | `~/Library/Application Support/claude-usage-tray/` (macOS) · `%APPDATA%\claude-usage-tray\` (Windows) | read/write | Electron, the app's runtime — browser-engine boilerplate, no personal data |
 | `~/Library/Preferences/com.malenitaa.claude-usage-tray.plist` (macOS) | write | macOS itself, standard app-preferences stub |
 
@@ -30,11 +30,14 @@ removes the app's working folder by itself.
 
 - **No network.** Neither piece opens a socket. There is no update check, no
   crash reporting, no analytics.
-- **No credentials.** It never reads your API key, session token, cookies or
-  any account file.
-- **No conversation content.** It reads two percentages, two reset timestamps
-  and, for the session disclosure, token counts and a session name. Your
-  prompts and Claude's replies are never read, stored or displayed.
+- **No credentials.** It never uses your API key, session token or cookies.
+  To tell accounts apart, the statusline script opens Claude Code's
+  `.claude.json` and takes one field from it, the logged-in email, which it
+  stores in `current.json` next to that account's figures.
+- **No conversation content.** It reads two percentages, two reset timestamps,
+  the model name and, for the session disclosure, token counts, context usage
+  and size, and a session name. Your prompts and Claude's replies are never
+  read, stored or displayed.
 - **No transcripts.** An earlier design read `~/.claude/projects/**/*.jsonl` to
   total up tokens. It was dropped: Claude Code already reports per-session token
   counts to the statusline, so there is no reason to open the transcripts at
@@ -42,11 +45,14 @@ removes the app's working folder by itself.
 
 ## The state file
 
-Written atomically — to a `mktemp` file, then `mv`'d into place — so a reader
-never sees a half-written file. `mktemp` creates it as `0600`, and `mv`
-preserves that, so the state file is readable only by your own user account.
-This matters because it holds session names, which are free text you chose and
-may say something about what you are working on.
+On macOS it is written atomically — to a `mktemp` file, then `mv`'d into place —
+so a reader never sees a half-written file. `mktemp` creates it as `0600`, and
+`mv` preserves that, so the state file is readable only by your own user account.
+On Windows the script also writes a temporary file and moves it into place, but
+sets no permissions of its own: the file inherits those of its folder, inside
+your user profile. This matters because it holds the email of each account and
+session names, which are free text you chose and may say something about what
+you are working on.
 
 ## Untrusted input
 
@@ -117,7 +123,7 @@ app degrades honestly rather than faking it.
 
 - **The statusline script exists twice** — `claude-usage-statusline.sh` (bash +
   `jq`, macOS) and `claude-usage-statusline.ps1` (PowerShell, no dependencies,
-  Windows). Same logic, same state-file format, same test bank: window ordering
+  Windows). Same logic, same state-file format: window ordering
   by `resets_at`, highest-reading-wins, `stale_suspect`, per-session figures,
   display capped at 100. If you change one, change both.
 - **Tray text is macOS-only.** Windows tray icons have no text slot, so the
@@ -131,7 +137,6 @@ app degrades honestly rather than faking it.
   the same script, with PNG-compressed entries.
 
 The Windows port is newer than the macOS app and has seen less real-world use.
-The shared logic is covered by the same 16-check test bank on both scripts.
 
 ## Dependencies
 

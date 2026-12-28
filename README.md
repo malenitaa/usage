@@ -206,7 +206,11 @@ alias claude-work='CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude'
 **Windows** — add to your PowerShell profile (`notepad $PROFILE`):
 
 ```powershell
-function claude-work { $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-work"; & claude @args }
+function claude-work {
+  $previous = $env:CLAUDE_CONFIG_DIR
+  $env:CLAUDE_CONFIG_DIR = "$HOME\.claude-work"
+  try { & claude @args } finally { $env:CLAUDE_CONFIG_DIR = $previous }
+}
 ```
 
 Open a new terminal (so it picks up the alias), run `claude-work`, and
@@ -230,7 +234,7 @@ keeping separate belong behind an alias, where nothing else can touch them.
   your local Claude Code config — the logged-in email — and it never leaves
   your machine.
 - **No telemetry.** No account, no login, no tracking, nothing phoned home.
-- **One local file**, readable only by you, that you can open and inspect
+- **One local file**, inside your own user folder, that you can open and inspect
   whenever you like.
 
 The threat model and how the code handles untrusted input are in
