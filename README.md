@@ -173,8 +173,8 @@ all, the panel says so and the tray goes neutral.
 
 - Raise it if an idle-but-open terminal of yours disappears from the panel —
   idle sessions report irregularly.
-- `0` — never hide: always show each account's last known reading, stamped
-  with the time it was taken.
+- `0` — no cutoff: keep showing each account's last known reading, stamped
+  with the time it was taken, until both of its windows have ended.
 
 ## More than one account
 
@@ -257,6 +257,7 @@ usage screen caps what it shows at 100%, and so does this.
 cd app
 npm install
 npm run dev     # run the app
+npm test        # run the tests
 npm run build   # package the .dmg into app/dist/
 ```
 

@@ -8,6 +8,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "electron .",
+    "test": "node --test",
     "icon": "node build/make-icon.mjs",
     "build": "npm run icon && electron-builder --mac",
     "build:win": "npm run icon && electron-builder --win"
