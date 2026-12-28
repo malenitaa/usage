@@ -39,6 +39,17 @@ for case in 'no rate_limits|{"model":{"id":"m"}}' 'invalid JSON|{broken'; do
     '.accounts.a | .available == false and (.message | length > 0)'
 done
 
+# jq prints the first document before failing on the rest.
+new_home
+run "$good" a >/dev/null
+run "${good/42/77}"$'\n{broken' a >/dev/null
+check "valid JSON followed by garbage keeps the last good reading" "$kept"
+
+new_home
+run $'{}\n{broken' a >/dev/null
+check "valid JSON followed by garbage is reported as invalid JSON" \
+  '.accounts.a | .available == false and (.message | test("JSON"))'
+
 new_home
 run "$good" a >/dev/null
 out="$(run '{broken' a)"

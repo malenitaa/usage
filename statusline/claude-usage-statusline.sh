@@ -204,8 +204,8 @@ state_json="$(
     | if .available then . else
         {available: false, model: .model, message: $no_rate_limits_msg, written_at: $written_at}
       end
-  ' 2>/dev/null || true
-)"
+  ' 2>/dev/null
+)" || state_json="" # jq may print a reading before failing on what follows it
 
 if [[ -z "$state_json" ]]; then
   # A payload we cannot read says nothing about usage: report it, but leave
