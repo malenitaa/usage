@@ -234,7 +234,7 @@ keeping separate belong behind an alias, where nothing else can touch them.
   your local Claude Code config — the logged-in email — and it never leaves
   your machine.
 - **No telemetry.** No account, no login, no tracking, nothing phoned home.
-- **One local file**, readable only by you, that you can open and inspect
+- **One local file**, inside your own user folder, that you can open and inspect
   whenever you like.
 
 The threat model and how the code handles untrusted input are in
