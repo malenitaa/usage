@@ -115,7 +115,11 @@ if (Test-Path $stateFile) {
 try {
   $data = $payload | ConvertFrom-Json
 } catch {
-  Write-State ([ordered]@{ available = $false; message = $msgParseError; written_at = $now })
+  # A payload we cannot read says nothing about usage: report it, but leave
+  # this account's last good reading as it is.
+  if (-not $old.available) {
+    Write-State ([ordered]@{ available = $false; message = $msgParseError; written_at = $now })
+  }
   Write-Output $msgParseError
   exit 0
 }
@@ -165,7 +169,12 @@ $sdPct = Round1 $rl.seven_day.used_percentage
 $model = $data.model.display_name
 if ($null -eq $model) { $model = $data.model.id }
 
-if ($null -eq $fhPct -and $null -eq $sdPct) {
+# Resolved before deciding whether there is data: a payload without
+# rate_limits keeps the stored windows, same as the bash script.
+$fiveHour = Resolve-Window $old.five_hour $fhPct $rl.five_hour.resets_at
+$sevenDay = Resolve-Window $old.seven_day $sdPct $rl.seven_day.resets_at
+
+if ($null -eq $fiveHour.pct -and $null -eq $sevenDay.pct) {
   Write-State ([ordered]@{ available = $false; model = $model; message = $msgNoRateLimits; written_at = $now })
   Write-Output $msgNoRateLimits
   exit 0
@@ -174,8 +183,8 @@ if ($null -eq $fhPct -and $null -eq $sdPct) {
 $cw = $data.context_window
 $state = [ordered]@{
   model = $model
-  five_hour = Resolve-Window $old.five_hour $fhPct $rl.five_hour.resets_at
-  seven_day = Resolve-Window $old.seven_day $sdPct $rl.seven_day.resets_at
+  five_hour = $fiveHour
+  seven_day = $sevenDay
   session = [ordered]@{
     name = $data.session_name
     tokens_in = $cw.total_input_tokens

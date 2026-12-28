@@ -208,6 +208,12 @@ state_json="$(
 )"
 
 if [[ -z "$state_json" ]]; then
+  # A payload we cannot read says nothing about usage: report it, but leave
+  # this account's last good reading as it is.
+  if [[ "$(printf '%s' "$old_state" | jq -r '.available // false')" == "true" ]]; then
+    printf '%s\n' "$msg_parse_error"
+    exit 0
+  fi
   state_json="$(jq -n --argjson written_at "$now_epoch" --arg message "$msg_parse_error" '{available: false, message: $message, written_at: $written_at}')"
 fi
 
